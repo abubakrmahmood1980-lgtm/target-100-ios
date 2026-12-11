@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TARGET 100 — دیاری مامۆستا دڵشاد محمد علی</title>
+
+  <!-- Apple iPhone & iPad Native Web App Configuration -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TARGET 100" />
+  <meta name="theme-color" content="#050d24" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icons/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="./assets/icons/apple-touch-icon-167.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="./assets/icons/apple-touch-icon-152.png" />
+
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <!-- Ambient Starfield & 60fps Particle FX Canvases -->
+  <canvas id="bg-canvas" class="canvas-layer bg-layer"></canvas>
+  <canvas id="fx-canvas" class="canvas-layer fx-layer"></canvas>
+
+  <!-- Full-Screen Supersonic Unit-to-Unit Sonic Transition Overlay -->
+  <div id="unit-transition-overlay" class="unit-transition-overlay" aria-hidden="true">
+    <div id="ut-stripe" class="ut-stripe"></div>
+    <div class="ut-speed-beams">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="ut-dash-track">
+      <div class="ut-plasma-trail"></div>
+      <img id="ut-sonic-runner" class="ut-sonic-runner" src="./assets/sonic/sonic_classic.png" alt="Sonic Dash" />
+    </div>
+    <div class="ut-zone-card">
+      <div class="ut-zone-badge">SONIC ZONE WARP</div>
+      <div id="ut-unit-en" class="ut-unit-en">UNIT 1</div>
+      <div id="ut-unit-ku" class="ut-unit-ku">یونتی ١</div>
+      <div id="ut-sec-ku" class="ut-sec-ku">بەشی ڕێزمان</div>
+    </div>
+    <img id="ut-guardian" class="ut-guardian" src="./assets/sonic/super_sonic.png" alt="Zone Guardian" />
+  </div>
+
+  <!-- Apple iOS / iPadOS Frosted Top Navigation Bar (Respects Dynamic Island & Notch) -->
+  <header class="ios-topbar" id="ios-topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <button id="btn-mobile-menu" class="tb-icon-btn mobile-only" aria-label="لیستی بەشەکان" title="لیستی بەشەکان">☰</button>
+        <img src="./assets/icons/apple-touch-icon.png" alt="TARGET 100" class="titlebar-icon" />
+        <div class="brand-text-stack">
+          <span class="titlebar-target">TARGET <span class="red100">100</span></span>
+          <span class="titlebar-gift">دیاری مامۆستا دڵشاد محمد علی</span>
+        </div>
+      </div>
+
+      <div class="titlebar-hud">
+        <div class="hud-pill rings-pill" title="ئەڵقە زێڕینەکان">
+          <span class="ring-svg"></span>
+          <span id="hud-rings">0</span>
+        </div>
+        <div class="hud-pill streak-pill" title="زنجیرەی ڕاست">
+          <span>⚡</span>
+          <span id="hud-streak">0</span>
+        </div>
+        <div class="hud-pill score-pill hide-xs" title="پێشکەوتن بەرەو TARGET 100">
+          <span class="hud-label">TARGET</span>
+          <span id="hud-target-pct">0%</span>
+        </div>
+        <button id="btn-sound" class="tb-icon-btn" title="دەنگ">🔊</button>
+        <button id="btn-theme" class="tb-icon-btn" title="تاریک / ڕووناک">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-Over Drawer Backdrop -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+  <!-- Main Adaptive Shell (iPad Split-View + iPhone Slide-Over Drawer & Bottom Tabs) -->
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="drawer-header mobile-only">
+        <span style="font-weight:900;font-size:15px;">📘 لیستی بەش و ئامرازەکان</span>
+        <button id="btn-close-drawer" class="tb-icon-btn">✕</button>
+      </div>
+
+      <div class="sidebar-top">
+        <button class="nav-item active" data-view="home">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-text">ڕووكاری سەرەكی</span>
+        </button>
+        <button class="nav-item" data-view="unithub">
+          <span class="nav-icon">🌀</span>
+          <span class="nav-text">یونتەکان (Units 1–8)</span>
+          <span class="nav-tag gold">SONIC</span>
+        </button>
+      </div>
+
+      <div class="sidebar-group-title">بەشەکانی پڕۆگرام (٦ بەش)</div>
+      <div class="sidebar-sections" id="sidebar-sections"></div>
+
+      <div class="sidebar-group-title">ئامرازە زیرەکەکان</div>
+      <div class="sidebar-tools">
+        <button class="nav-item" data-view="exam">
+          <span class="nav-icon">🏆</span>
+          <span class="nav-text">تاقیکردنەوەی وزاری</span>
+          <span class="nav-tag crimson">100</span>
+        </button>
+        <button class="nav-item" data-view="mistakes">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-text">بانکی هەڵەکانم</span>
+          <span class="nav-badge danger" id="nav-mistakes-count">0</span>
+        </button>
+        <button class="nav-item" data-view="bookmarks">
+          <span class="nav-icon">⭐</span>
+          <span class="nav-text">پرسیارە دڵخوازەکان</span>
+          <span class="nav-badge gold-bg" id="nav-bookmarks-count">0</span>
+        </button>
+        <button class="nav-item" data-view="search">
+          <span class="nav-icon">🔍</span>
+          <span class="nav-text">گەڕان لە ٣,٤٥٨ پرسیار</span>
+        </button>
+        <button class="nav-item" data-view="gallery">
+          <span class="nav-icon">💙</span>
+          <span class="nav-text">کارەکتەرەکانی سۆنیك</span>
+          <span class="nav-badge info">26</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="companion-mini" id="sidebar-companion-btn">
+          <img id="sidebar-companion-img" src="./assets/sonic/sonic_movie.png" alt="Sonic" />
+          <div class="companion-mini-info">
+            <div class="companion-mini-title" id="sidebar-companion-name">Sonic (ئۆتۆماتیک)</div>
+            <div class="companion-mini-sub">هاوڕێی خوێندنەکەت</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-content" id="main-content"></main>
+  </div>
+
+  <!-- Apple iOS Native Frosted Bottom Tab Bar (Shown on iPhone) -->
+  <nav class="ios-tabbar" id="ios-tabbar" aria-label="Navigation">
+    <button class="tab-btn active" data-tab="home">
+      <span class="tab-ic">🏠</span>
+      <span class="tab-lbl">سەرەکی</span>
+    </button>
+    <button class="tab-btn" data-tab="unithub">
+      <span class="tab-ic">🌀</span>
+      <span class="tab-lbl">یونتەکان</span>
+    </button>
+    <button class="tab-btn" data-tab="sections-menu">
+      <span class="tab-ic">📘</span>
+      <span class="tab-lbl">بەشەکان</span>
+    </button>
+    <button class="tab-btn" data-tab="exam">
+      <span class="tab-ic">🏆</span>
+      <span class="tab-lbl">وزاری</span>
+    </button>
+    <button class="tab-btn" data-tab="search">
+      <span class="tab-ic">🔍</span>
+      <span class="tab-lbl">گەڕان</span>
+    </button>
+  </nav>
+
+  <!-- Teacher Dilshad Welcome Letter Modal -->
+  <div id="intro-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge">TARGET 100</span>
+          <h3>پەیامی مامۆستا دڵشاد محمد علی</h3>
+        </div>
+        <button class="modal-close" id="close-intro-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-hero-row">
+          <div class="modal-teacher-col">
+            <img src="./assets/teacher_dilshad.png" alt="مامۆستا دڵشاد محمد علی" class="modal-sonic-card teacher-modal-img" />
+            <a href="tel:07501178154" class="modal-phone-link">📞 07501178154</a>
+          </div>
+          <div id="intro-letter-content" class="intro-letter-text"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="btn-intro-ok">دەستپێکردن بەرەو ١٠٠ 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Answer Key Reference Sheet Modal -->
+  <div id="answerkey-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge gold">ANSWER KEY</span>
+          <h3 id="ak-modal-title">پەڕەی ئەنسەر کی</h3>
+        </div>
+        <div class="ak-header-actions">
+          <input type="text" id="ak-filter-input" class="ak-filter-input" placeholder="فلتەرکردن..." />
+          <button class="modal-close" id="close-ak-modal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body ak-modal-body" id="ak-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="./src/audio-engine.js"></script>
+  <script src="./src/fx-engine.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>

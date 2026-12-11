@@ -1,0 +1,11 @@
+{
+  "appId": "com.dilshad.target100",
+  "appName": "TARGET 100",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#050d24",
+    "preferredContentMode": "mobile"
+  }
+}
